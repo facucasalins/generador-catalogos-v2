@@ -64,6 +64,8 @@ jobs:
         env:
           FLINT_TIENDANUBE_STORE_ID: ${{ secrets.FLINT_TIENDANUBE_STORE_ID }}
           FLINT_TIENDANUBE_TOKEN: ${{ secrets.FLINT_TIENDANUBE_TOKEN }}
+          TN_PROXY_URL: https://n8n.agencynusa.com/webhook/tn-proxy
+          TN_PROXY_KEY: ${{ secrets.TN_PROXY_KEY }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
