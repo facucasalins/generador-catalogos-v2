@@ -112,9 +112,35 @@ def parse_next(link_header):
     return None
 
 
+def tn_get(session, url, timeout=60):
+    """GET a Tiendanube. Con TN_PROXY_URL sale por el intermediario de n8n (IP fija del VPS,
+    registrada en "IPs permitidas" de Partners); sin la variable va directo.
+    Misma lógica que src/inventario/tn_proxy.py."""
+    proxy = os.environ.get("TN_PROXY_URL", "").strip()
+    if not proxy or not os.environ.get("TN_PROXY_KEY", "").strip():
+        return session.get(url, timeout=timeout)
+    r = requests.post(
+        proxy,
+        json={"url": url, "method": "GET", "headers": dict(session.headers), "body": None},
+        headers={"x-nusa-proxy-key": os.environ.get("TN_PROXY_KEY", "")},
+        timeout=timeout,
+    )
+    if not r.ok:
+        return r
+    env = r.json()
+    out = requests.Response()
+    out.status_code = int(env.get("status") or 502)
+    out.headers = requests.structures.CaseInsensitiveDict(env.get("headers") or {})
+    out._content = (env.get("body") or "").encode("utf-8")
+    out.encoding = "utf-8"
+    out.url = url
+    out.reason = ""
+    return out
+
+
 def request_with_retry(session, url, max_retries=6):
     for attempt in range(max_retries):
-        resp = session.get(url, timeout=60)
+        resp = tn_get(session, url)
         if resp.status_code == 429:
             reset_ms = resp.headers.get("X-Rate-Limit-Reset")
             wait = (int(reset_ms) / 1000) if reset_ms else (2 ** attempt)

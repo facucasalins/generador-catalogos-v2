@@ -32,6 +32,7 @@ import requests
 
 from src.core.modelo_datos import Producto
 from src.inventario.base import FuenteInventario
+from src.inventario.tn_proxy import tn_get
 
 
 log = logging.getLogger(__name__)
@@ -160,7 +161,7 @@ class TiendanubeInventario(FuenteInventario):
             # Por ahora traemos todos. Filtros (published, has_stock) los hacemos
             # localmente porque queremos guardar todo en el sheet.
         }
-        resp = requests.get(
+        resp = tn_get(
             url,
             headers=self._headers(),
             params=params,
